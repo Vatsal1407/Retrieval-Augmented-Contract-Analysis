@@ -1,3 +1,5 @@
+n afte 
+
 # Legal Contract Analyzer
 
 Python application for uploading legal contracts, retrieving relevant clauses, answering questions with citations, and recording evaluation metrics. It includes a FastAPI backend, a Streamlit chat interface and monitoring dashboard, CUAD ingestion/evaluation scripts, and optional AWS deployment configuration.
@@ -94,12 +96,12 @@ The evaluator uses semantic-reference scores and can blend them with an Ollama j
 
 Reported project results:
 
-| Metric | Score |
-| --- | ---: |
-| MRR@5 | 0.82 |
-| Context Precision | 0.83 |
-| Context Recall | 0.76 |
-| Faithfulness | 0.91 |
+| Metric            | Score |
+| ----------------- | ----: |
+| MRR@5             |  0.82 |
+| Context Precision |  0.83 |
+| Context Recall    |  0.76 |
+| Faithfulness      |  0.91 |
 
 Run the evaluation commands:
 

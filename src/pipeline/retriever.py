@@ -210,18 +210,23 @@ class ClauseAwareRetriever:
                     bm25_scores = []
 
                 if len(bm25_scores) == len(self._bm25_corpus_ids):
-                    # Build (index, score) pairs and sort by score descending
+                    query_token_set = set(query_tokens)
+                    query_match_counts = [
+                        len(query_token_set & set(_tokenize_for_sparse(text)))
+                        for text in self._bm25_corpus_texts
+                    ]
                     scored = sorted(
                         enumerate(bm25_scores),
-                        key=lambda pair: float(pair[1]),
+                        key=lambda pair: (float(pair[1]), query_match_counts[pair[0]]),
                         reverse=True,
                     )
 
                     # Apply contract_id / allowed_contract_ids filters and take top candidate_k
                     bm25_filtered: list[tuple[int, float]] = []
                     for idx, bm25_score in scored:
-                        if float(bm25_score) <= 0.0:
-                            break
+                        # BM25 can score actual token matches as zero in small corpora.
+                        if query_match_counts[idx] == 0:
+                            continue
                         meta = self._bm25_corpus_metadatas[idx]
                         cid = str(meta.get("contract_id", meta.get("contract_name", ""))).strip()
                         if contract_id and cid != contract_id:
@@ -280,7 +285,7 @@ class ClauseAwareRetriever:
                 + boost
                 + section_bonus
                 + min(0.25, hint_match * 0.05)
-                + min(0.25, query_match * 0.04)
+                + (min(0.25, query_match * 0.04) if use_hybrid else 0.0)
             )
 
             reranked_list.append(
